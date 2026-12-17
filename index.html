@@ -33,12 +33,13 @@ html,body{height:100%;background:#000;overflow:hidden;font-family:Poppins,system
 @keyframes pulse{0%{opacity:.9;transform:scale(1)}70%,100%{opacity:0;transform:scale(1.18)}}
 .clip{position:absolute;z-index:5;display:none;background:#000;object-fit:fill;cursor:pointer}
 .clip.on{display:block}
-.vbtn{position:absolute;z-index:6;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:.4em;padding:.5em 1.05em;border:0;border-radius:99px;background:#c8ff00;color:#000;font:700 clamp(10px,1.05vw,16px)/1 Poppins,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;white-space:nowrap;box-shadow:0 0 0 0 rgba(200,255,0,.6);animation:ring 2.4s infinite}
+.clip::-webkit-media-controls,.clip::-webkit-media-controls-start-playback-button,.clip::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none}
+.vbtn{position:absolute;z-index:6;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:.35em;padding:.42em .85em;border:0;border-radius:99px;background:#c8ff00;color:#000;font:700 clamp(8px,.82vw,12px)/1 Poppins,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;white-space:nowrap;box-shadow:0 0 0 0 rgba(200,255,0,.6);animation:ring 2.4s infinite}
 .vbtn svg{width:1em;height:1em;flex:none}
 .vbtn:hover,.vbtn:focus-visible{transform:translate(-50%,-50%) scale(1.07);outline:none}
 .vbtn.live{animation:none}
 @keyframes ring{0%{box-shadow:0 0 0 0 rgba(200,255,0,.6)}80%,100%{box-shadow:0 0 0 .8em rgba(200,255,0,0)}}
-@media(max-width:700px){.vbtn{font-size:max(9px,2.5vw);padding:.55em .9em}}
+@media(max-width:700px){.vbtn{font-size:max(7.5px,2vw);padding:.5em .8em}.vbtn svg{display:none}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #bar{position:fixed;left:0;top:0;height:.35vh;min-height:3px;background:#c8ff00;width:0;transition:width .5s ease;z-index:10}
 #arrows{display:contents}
@@ -59,12 +60,12 @@ body.ui #dots{opacity:1}
 @media(max-width:900px){
   body{display:flex;flex-direction:column;align-items:center;justify-content:center}
   #stage{position:static;display:block;flex:none}
-  #deck{width:min(100vw,calc((100vh - 56px)*1.7778));height:min(calc(100vh - 56px),56.25vw)}
-  #arrows{display:flex;gap:14px;justify-content:center;margin-top:8px;flex:none}
+  #deck{width:min(100vw,calc((100vh - 90px)*1.7778));height:min(calc(100vh - 90px),56.25vw)}
+  #arrows{display:flex;gap:14px;justify-content:center;margin-top:30px;flex:none}
   .nav{position:static;transform:none;opacity:1;width:44px;height:44px}
   #tools,#dots{display:none}
 }
-@media(max-width:700px){.nav{width:40px;height:40px}#arrows{margin-top:6px}}
+@media(max-width:700px){.nav{width:40px;height:40px}#arrows{margin-top:30px}}
 @media(prefers-reduced-motion:reduce){.slide,.slide img,.hot::before{animation:none!important}}
 </style>
 </head>
@@ -94,11 +95,14 @@ SLIDES.forEach((s,i)=>{
     const label=(t,i)=>{b.innerHTML=ICON[i]+'<span>'+t+'</span>';b.classList.toggle('live',i==='pause')};
     label('Ver video','play');b.setAttribute('aria-label','Ver video');
     v._reset=()=>{v.pause();v.classList.remove('on');try{v.currentTime=0}catch(e){}label('Ver video','play')};
+    v.poster='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+    v.addEventListener('playing',()=>{v.classList.add('on');label('Pausar','pause')});
     const toggle=()=>{
       if(!v.paused){v.pause();label('Continuar','play');return}
-      if(v.classList.contains('on')){v.play().catch(()=>{});label('Pausar','pause');return}
+      if(v.classList.contains('on')){v.play().catch(()=>{});return}
       el.querySelectorAll('.clip').forEach(o=>{if(o!==v&&o._reset)o._reset()});
-      if(!v.src)v.src=v.dataset.src;v.classList.add('on');v.play().catch(()=>{});label('Pausar','pause');
+      if(!v.src)v.src=v.dataset.src;
+      label('Cargando','pause');v.play().catch(()=>label('Ver video','play'));
     };
     b.onclick=toggle;v.onclick=toggle;
     v.addEventListener('ended',()=>v._reset());
