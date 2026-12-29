@@ -13,7 +13,9 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#000;overflow:hidden;font-family:Poppins,system-ui,sans-serif;color:#fff;-webkit-tap-highlight-color:transparent}
 #stage{position:fixed;inset:0;display:grid;place-items:center}
-#deck{position:relative;aspect-ratio:16/9;width:min(100vw,177.78vh);height:min(100vh,56.25vw);overflow:hidden;touch-action:pan-y}
+#deck{position:relative;aspect-ratio:16/9;width:min(100vw,177.78vh);height:min(100vh,56.25vw);overflow:hidden;touch-action:none}
+#pan{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+#deck.zoomed{cursor:grab}#deck.zoomed.drag{cursor:grabbing}
 .slide{position:absolute;inset:0;opacity:0;visibility:hidden;pointer-events:none}
 .slide img{width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
 .slide.active{opacity:1;visibility:visible;pointer-events:auto;z-index:2}
@@ -51,6 +53,8 @@ body.ui #tools{opacity:1}
 #count{font-size:13px;padding:8px 12px;border-radius:99px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.2);font-variant-numeric:tabular-nums}
 #fs{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.6);color:#fff;cursor:pointer;font-size:16px}
 #fs:hover{background:#c8ff00;color:#000}
+.zb{height:38px;min-width:38px;padding:0 10px;border-radius:99px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.6);color:#fff;cursor:pointer;font:600 16px/1 Poppins,system-ui,sans-serif}
+.zb:hover{background:#c8ff00;color:#000}#zr{font-size:13px;min-width:56px}
 #dots{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:10;display:flex;gap:5px;opacity:0;transition:opacity .3s}
 body.ui #dots{opacity:1}
 #dots button{width:7px;height:7px;border-radius:50%;border:0;background:rgba(255,255,255,.3);cursor:pointer;padding:0}
@@ -78,7 +82,7 @@ body.ui #dots{opacity:1}
 <button class="nav" id="next" aria-label="Diapositiva siguiente">&#10095;</button>
 </div>
 <div id="dots"></div>
-<div id="tools"><span id="count"></span><button id="fs" aria-label="Pantalla completa">&#9974;</button></div>
+<div id="tools"><button class="zb" id="zo" aria-label="Alejar">&minus;</button><button class="zb" id="zr" aria-label="Restablecer zoom">100%</button><button class="zb" id="zi" aria-label="Acercar">+</button><span id="count"></span><button id="fs" aria-label="Pantalla completa">&#9974;</button></div>
 <script>
 const LAND=[{"n": "01", "links": [], "alt": "PORTAFOLIO DE RESULTADOS Estrategias digitales para impulsar el crecimiento de empresas de construcción. SITIOS WEB REDES SOCIALES CAMPAÑAS PUBLICITARIAS"}, {"n": "02", "links": [], "alt": "PORTAFOLIO DE RESULTADOS WEBSITES Sitios web que proyectan profesionalismo y convierten visitas en oportunidades."}, {"n": "03", "links": [{"url": "https://chjconstruction.com/", "l": 75.454, "t": 85.277, "w": 19.427, "h": 7.13}], "alt": "WEBSITE CHJ CONSTRUCTION Website para compañía de construcción especializada en decks y remodelación residencial, con una estructura enfocada en presentar sus servicios, mostrar sus proyectos y facilitar la solicitud de cotizaciones. SERVICIOS PROYECTOS NOSOTROS VER WEBSITE chjconstruction.com"}, {"n": "04", "links": [{"url": "https://potrosconstruction.com/", "l": 4.445, "t": 75.064, "w": 19.427, "h": 7.13}], "alt": "WEBSITE POTROS CONSTRUCTION Sitio web para una empresa de construcción de espacios exteriores en Winchester, Virginia. Presenta sus servicios, testimonios en video y un acceso directo para solicitar una consulta VER WEBSITE potrosconstruction.com"}, {"n": "05", "links": [{"url": "https://buildwithtimeless.com/", "l": 75.767, "t": 84.888, "w": 19.427, "h": 7.13}], "alt": "WEBSITE TIMELESS DESIGN & BUILD Website desarrollado para una marca de construcción y remodelación de alto nivel, con un diseño elegante, contenido visual impactante y una estructura clara para mostrar sus servicios, proyectos y filosofía de trabajo. SERVICIOS PROYECTOS FILOSOFÍA VER WEBSITE buildwithtimeless.com"}, {"n": "06", "links": [{"url": "https://forceconstructioninc.com/", "l": 7.828, "t": 65.912, "w": 14.635, "h": 5.556}], "alt": "FORCE CONSTRUCTION INC. Sitio web para una empresa de construcción y remodelación en Denver, Colorado. Destaca sus proyectos de exteriores y facilita la solicitud de cotizaciones. VER WEBSITE forceconstructioninc.com"}, {"n": "07", "links": [{"url": "https://hrhconstruction.net/", "l": 8.659, "t": 64.646, "w": 14.635, "h": 5.556}], "alt": "HRH CONSTRUCTION Sitio web para una empresa de remodelación residencial de alta gama en el área de Boston. Destaca sus proyectos y facilita el contacto desde el celular. VER WEBSITE hrhconstruction.net"}, {"n": "08", "links": [{"url": "https://homeimprovementsandremodel.com/", "l": 7.828, "t": 70.975, "w": 14.635, "h": 5.556}], "alt": "HOME IMPROVEMENT & REMODEL Sitio web para una empresa de remodelación residencial en la región de Northshore, Luisiana. Reúne sus servicios, proyectos y reseñas, y facilita la solicitud de cotizaciones. VER WEBSITE"}, {"n": "09", "links": [{"url": "https://moderntilellc.net/", "l": 6.523, "t": 71.608, "w": 14.635, "h": 5.556}], "alt": "MODERN TILE & RENOVATIONS Sitio web para una empresa de remodelación en Greensboro, Georgia. Su galería permite apreciar la calidad de los acabados y el cuidado que la empresa pone en cada proyecto. VER WEBSITE moderntilellc.net"}, {"n": "10", "links": [{"url": "https://chapinhandymanllc.com/", "l": 6.523, "t": 71.608, "w": 14.635, "h": 5.556}], "alt": "CHAPIN HANDYMAN LLC Sitio web para una empresa de reparaciones y mejoras del hogar en Maryland y el área metropolitana de Washington, D. C. Muestra sus proyectos y facilita la solicitud de presupuestos. VER WEBSITE chapinhandymanllc.com"}, {"n": "11", "links": [{"url": "https://mesquite-contractor.com/", "l": 6.523, "t": 71.608, "w": 14.635, "h": 5.556}], "alt": "MESQUITE CONTRACTOR LLC Sitio web para una empresa de instalación de pisos y azulejos y remodelación de baños en el área de Dallas, Texas. Desde la página de inicio, los visitantes pueden encontrar el servicio que necesitan y consultar sus detalles. VER WEBSITE mesquite-contractor.com"}, {"n": "12", "links": [{"url": "https://fcsconstruction.us/", "l": 5.516, "t": 65.49, "w": 14.635, "h": 5.556}], "alt": "FCS CONSTRUCTION LLC El sitio presenta a FCS como una empresa de remodelación de alta gama en Arizona y explica cómo acompaña al cliente desde el primer estimado hasta la revisión final. VER WEBSITE fcsconstruction.us"}, {"n": "13", "links": [{"url": "https://ephlandscapingconstruction.com/", "l": 7.246, "t": 69.154, "w": 14.635, "h": 5.556}], "alt": "EPH LANDSCAPING & CONSTRUCTION Sitio web para una empresa de paisajismo y construcción de exteriores en Orange, Nueva Jersey. Destaca sus servicios y proyectos, y facilita la solicitud de cotizaciones. VER WEBSITE ephlandscapingconstruction.com Your Trusted Home Improvement Contractor"}, {"n": "14", "links": [], "alt": "PORTAFOLIO DE RESULTADOS REDES SOCIALES Transformamos perfiles en marcas que destacan."}, {"n": "15", "links": [], "alt": "REDES SOCIALES EPH LANDSCAPING & CONSTRUCTION Empresa de paisajismo y construcción de exteriores en Orange, Nueva Jersey. Optimizamos sus perfiles con información de contacto completa y contenido que muestra sus servicios y proyectos."}, {"n": "16", "links": [], "alt": "REDES SOCIALES MESQUITE CONTRACTOR LLC Empresa de instalación de pisos, azulejos y remodelación residencial en el área de Dallas, Texas. Optimizamos sus perfiles para que los clientes puedan ver sus trabajos, consultar reseñas y encontrar cómo contactarlos."}, {"n": "17", "links": [], "alt": "REDES SOCIALES CHAPIN HANDYMAN LLC Empresa de remodelación y reparaciones del hogar en Maryland y Washington, D. C. Sus perfiles muestran quién está detrás de cada proyecto, qué opinan sus clientes y cómo contactar al equipo."}, {"n": "18", "links": [], "alt": "REDES SOCIALES M.R. QUALITY LAWN SERVICES LLC Empresa de paisajismo y mantenimiento de jardines en Summerfield, Florida. Sus perfiles reúnen fotos de sus trabajos, información sobre sus servicios yopciones de contacto para clientes locales."}, {"n": "19", "links": [], "alt": ""}, {"n": "20", "links": [], "alt": ""}, {"n": "21", "links": [], "alt": "INSTAGRAM CHAPIN HANDYMAN LLC De un Instagram sin proyectos destacados a un perfil profesional, con una bio más clara, historias destacadas y publicaciones alineadas con la identidad visual de la compañía."}, {"n": "22", "links": [], "alt": "INSTAGRAM FCS CONSTRUCTION LLC De una cuenta sin publicaciones a un perfil profesional, con historias destacadas que presentan el negocio y sus reseñas. Las primeras publicaciones sientan la base para seguir creando contenido."}, {"n": "23", "links": [], "alt": "INSTAGRAM MÁS PERFILES PROFESIONALES Perfiles optimizados y listos para atraer más clientes, destacar los servicios de cada negocio y proyectar una imagen profesional en Instagram."}, {"n": "24", "videos": [{"src": "videos/s24-1.mp4", "l": 39.583, "t": 12.593, "w": 21.458, "h": 74.63, "bx": 50.337, "by": 92.2}, {"src": "videos/s24-2.mp4", "l": 64.167, "t": 12.593, "w": 21.562, "h": 74.63, "bx": 74.986, "by": 92.2}], "links": [], "alt": "PORTAFOLIO DE RESULTADOS VIDEOS PROFESIONALES PARA CONSTRUIR TU MARCA De una idea a un video que conecta. Guiones estratégicos y edición profesional. Transformamos tus grabaciones en contenido que vende."}, {"n": "25", "videos": [{"src": "videos/s25-1.mp4", "l": 33.958, "t": 23.704, "w": 19.583, "h": 67.963, "bx": 43.759, "by": 95.8}, {"src": "videos/s25-2.mp4", "l": 54.375, "t": 23.704, "w": 19.583, "h": 67.963, "bx": 64.209, "by": 95.8}, {"src": "videos/s25-3.mp4", "l": 74.896, "t": 22.963, "w": 19.688, "h": 68.704, "bx": 84.743, "by": 95.8}], "links": [], "alt": "MAS VIDEOS PROFESIONALES PARA CONSTRUIR TU MARCA"}, {"n": "26", "links": [], "alt": "PORTAFOLIO DE RESULTADOS CAMPAÑAS PUBLICITARIAS Anuncios que dan visibilidad a tus servicios y generan nuevas oportunidades."}, {"n": "27", "videos": [{"src": "videos/slide-27.mp4", "l": 0, "t": 0, "w": 100, "h": 100, "bx": 65.5, "by": 95.5}], "links": [], "alt": "VIDEOS PARA PUBLICIDAD Creamos anuncios en video para atraer clientes potenciales y generar más solicitudes de cotización. Guiones persuasivos Edición profesional Anuncios optimizados"}, {"n": "28", "links": [], "alt": "FLYERS PUBLICITARIOS Diseñamos flyers con textos persuasivos y distintos ángulos de venta para atraer prospectos calificados."}, {"n": "29", "links": [], "alt": "CASO DE ÉXITO POTROS CONSTRUCTION +500% en facturación mensual"}, {"n": "30", "links": [], "alt": "TU PRÓXIMO NIVEL COMIENZA HOY"}];
 const PORT=[{"n": "01", "links": [], "alt": "PORTAFOLIO DE RESULTADOS Estrategias digitales para impulsar el crecimiento de empresas de construcción. SITIOS WEB CAMPAÑAS REDES SOCIALES PUBLICITARIAS"}, {"n": "02", "links": [], "alt": "PORTAFOLIO DE RESULTADOS WEBSITES Sitios web que proyectan profesionalismo y convierten visitas en oportunidades."}, {"n": "03", "links": [{"url": "https://chjconstruction.com/", "l": 26.193, "t": 85.711, "w": 47.13, "h": 5.417}], "alt": "VER WEBSITE"}, {"n": "04", "links": [{"url": "https://potrosconstruction.com/", "l": 27.13, "t": 87.797, "w": 45.741, "h": 5.26}], "alt": "VER WEBSITE"}, {"n": "05", "links": [{"url": "https://buildwithtimeless.com/", "l": 25.939, "t": 88.826, "w": 48.148, "h": 5.573}], "alt": "VER WEBSITE"}, {"n": "06", "links": [{"url": "https://forceconstructioninc.com/", "l": 26.066, "t": 87.349, "w": 48.148, "h": 5.573}], "alt": "VER WEBSITE"}, {"n": "07", "links": [{"url": "https://hrhconstruction.net/", "l": 0.0, "t": 90.232, "w": 48.148, "h": 5.573}], "alt": "VER WEBSITE"}, {"n": "08", "links": [{"url": "https://homeimprovementsandremodel.com/", "l": 25.939, "t": 88.826, "w": 48.148, "h": 5.573}], "alt": "VER WEBSITE"}, {"n": "09", "links": [{"url": "https://moderntilellc.net/", "l": 25.965, "t": 86.927, "w": 48.148, "h": 5.573}], "alt": "VER WEBSITE"}, {"n": "10", "links": [{"url": "https://chapinhandymanllc.com/", "l": 25.965, "t": 86.927, "w": 48.148, "h": 5.573}], "alt": "VER WEBSITE"}, {"n": "11", "links": [{"url": "https://mesquite-contractor.com/", "l": 25.952, "t": 85.028, "w": 48.148, "h": 5.573}], "alt": "VER WEBSITE"}, {"n": "12", "links": [{"url": "https://fcsconstruction.us/", "l": 25.939, "t": 86.083, "w": 48.148, "h": 5.573}], "alt": "VER WEBSITE"}, {"n": "13", "links": [{"url": "https://ephlandscapingconstruction.com/", "l": 26.373, "t": 87.138, "w": 48.148, "h": 5.573}], "alt": "VER WEBSITE"}, {"n": "14", "links": [{"url": "https://premierelectricok.com/", "l": 25.939, "t": 88.149, "w": 48.148, "h": 5.573}], "alt": "PREMIER ELECTRIC LLC Sitio web para una empresa de servicios eléctricos residenciales en Oklahoma City. Presenta sus proyectos de iluminación, las zonas que atiende y una opción para solicitar un presupuesto. VER WEBSITE"}, {"n": "15", "links": [], "alt": ""}, {"n": "16", "links": [], "alt": ""}, {"n": "17", "links": [], "alt": ""}, {"n": "18", "links": [], "alt": ""}, {"n": "19", "links": [], "alt": ""}, {"n": "20", "links": [], "alt": ""}, {"n": "21", "links": [], "alt": ""}, {"n": "22", "links": [], "alt": ""}, {"n": "23", "links": [], "alt": ""}, {"n": "24", "links": [], "alt": ""}, {"n": "25", "links": [], "alt": ""}, {"n": "26", "links": [], "alt": ""}, {"n": "27", "links": [], "alt": ""}, {"n": "28", "links": [], "alt": ""}, {"n": "29", "links": [], "alt": ""}, {"n": "30", "links": [], "alt": ""}, {"n": "31", "links": [], "alt": "", "videos": [{"src": "videos/v/p31-1.mp4", "l": 5.37, "t": 44.635, "w": 44.63, "h": 50.104, "bx": 27.69, "by": 96.4}, {"src": "videos/v/p31-2.mp4", "l": 50.37, "t": 44.635, "w": 45.185, "h": 50.104, "bx": 72.96, "by": 96.4}]}, {"n": "32", "links": [], "alt": "", "videos": [{"src": "videos/v/p32-1.mp4", "l": 5.37, "t": 40.938, "w": 43.704, "h": 49.062, "bx": 27.22, "by": 94.6}, {"src": "videos/v/p32-2.mp4", "l": 50.926, "t": 40.938, "w": 44.074, "h": 49.062, "bx": 72.96, "by": 94.6}]}, {"n": "33", "links": [], "alt": "", "videos": [{"src": "videos/v/p33-1.mp4", "l": 5.37, "t": 40.521, "w": 43.889, "h": 49.062, "bx": 27.31, "by": 94.6}, {"r": "12.5% / 6.4%", "src": "videos/v/p33-2.mp4", "l": 50.926, "t": 40.521, "w": 44.259, "h": 49.062, "bx": 73.06, "by": 94.6}]}, {"n": "34", "links": [], "alt": ""}, {"n": "35", "links": [], "alt": "", "videos": [{"src": "videos/v/p35-1.mp4", "l": 26.296, "t": 43.229, "w": 48.148, "h": 53.75, "bx": 50.37, "by": 97.6}]}, {"n": "36", "links": [], "alt": ""}, {"n": "37", "links": [], "alt": ""}, {"n": "38", "links": [], "alt": ""}, {"n": "39", "links": [], "alt": ""}];
@@ -87,7 +91,7 @@ const deck=document.getElementById('deck'),dots=document.getElementById('dots'),
 let cur=-1,busy=false;
 function build(){
 MODE=mq.matches?'port':'land';SLIDES=MODE==='port'?PORT:LAND;document.body.classList.toggle('port',MODE==='port');
-deck.innerHTML='';dots.innerHTML='';cur=-1;
+deck.innerHTML='';dots.innerHTML='';cur=-1;const pan=document.createElement('div');pan.id='pan';deck.appendChild(pan);zset(1,0,0);
 SLIDES.forEach((s,i)=>{
   const el=document.createElement('section');el.className='slide';el.setAttribute('aria-label','Diapositiva '+(i+1)+' de '+SLIDES.length);
   const img=new Image();img.alt=s.alt;img.decoding='async';img.draggable=false;if(i<2)img.src=SD()+s.n+'.webp';else img.dataset.src=SD()+s.n+'.webp';
@@ -114,17 +118,17 @@ SLIDES.forEach((s,i)=>{
     v.addEventListener('ended',()=>v._reset());
     el.append(v,b);
   });
-  deck.appendChild(el);
+  pan.appendChild(el);
   const d=document.createElement('button');d.setAttribute('aria-label','Ir a la diapositiva '+(i+1));d.onclick=()=>go(i);dots.appendChild(d);
 });
-els=[...deck.children];dbtn=[...dots.children];
+els=[...pan.children];dbtn=[...dots.children];
 }
 const SD=()=>MODE==='port'?'slides/p/':'slides/';
 function stopVideo(el){el.querySelectorAll('.clip').forEach(c=>c._reset&&c._reset())}
 function load(i){const im=els[i]&&els[i].querySelector('img');if(im&&im.dataset.src){im.src=im.dataset.src;delete im.dataset.src}}
 function go(n){
   n=Math.max(0,Math.min(SLIDES.length-1,n));if(n===cur)return;
-  const dir=n>=cur?'fwd':'back';load(n);load(n+1);load(n-1);
+  zset(1,0,0);const dir=n>=cur?'fwd':'back';load(n);load(n+1);load(n-1);
   if(cur>=0){const o=els[cur];stopVideo(o);o.classList.remove('active','fwd','back');o.classList.add('leaving');setTimeout(()=>o.classList.remove('leaving'),600)}
   const e=els[n];e.classList.remove('leaving');void e.offsetWidth;e.classList.add('active',dir);
   dbtn.forEach((b,i)=>b.classList.toggle('on',i===n));
@@ -143,10 +147,60 @@ addEventListener('keydown',e=>{
 });
 function fs(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}
 document.getElementById('fs').onclick=fs;
-let sx=null,sy=null;
-deck.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
-deck.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)step(dx<0?1:-1);sx=null},{passive:true});
-deck.addEventListener('wheel',e=>{if(busy||Math.abs(e.deltaY)<30)return;busy=true;step(e.deltaY>0?1:-1);setTimeout(()=>busy=false,700)},{passive:true});
+/* Zoom: botones, rueda con Ctrl, pellizco, doble toque/clic y arrastre */
+let Z=1,TX=0,TY=0;
+function zset(z,x,y){
+  const pan=document.getElementById('pan');Z=Math.max(1,Math.min(5,z));
+  const W=deck.clientWidth,H=deck.clientHeight;
+  TX=Math.min(0,Math.max(W*(1-Z),x));TY=Math.min(0,Math.max(H*(1-Z),y));
+  if(Z===1){TX=0;TY=0}
+  if(pan)pan.style.transform=Z===1?'none':`translate(${TX}px,${TY}px) scale(${Z})`;
+  deck.classList.toggle('zoomed',Z>1);
+  const zr=document.getElementById('zr');if(zr)zr.textContent=Math.round(Z*100)+'%';
+}
+function zoomAt(nz,cx,cy){nz=Math.max(1,Math.min(5,nz));const k=nz/Z;zset(nz,cx-(cx-TX)*k,cy-(cy-TY)*k)}
+const dc=()=>{const r=deck.getBoundingClientRect();return[r.width/2,r.height/2]};
+const zin=()=>{const[c,d]=dc();zoomAt(Z*1.4,c,d)},zout=()=>{const[c,d]=dc();zoomAt(Z/1.4,c,d)};
+document.getElementById('zi').onclick=zin;document.getElementById('zo').onclick=zout;document.getElementById('zr').onclick=()=>zset(1,0,0);
+const ptr=new Map();let lastPT='mouse',drag=null,moved=false,pinch=null,lastTap=0,lastTapX=0,lastTapY=0,swipe=null;
+const rel=e=>{const r=deck.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+deck.addEventListener('pointerdown',e=>{
+  lastPT=e.pointerType;
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=false;
+  if(ptr.size===2){const p=[...ptr.values()];pinch={d:Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]),z:Z};drag=null;swipe=null}
+  else{drag={x:e.clientX,y:e.clientY,tx:TX,ty:TY};swipe=Z===1?{x:e.clientX,y:e.clientY}:null}
+});
+addEventListener('pointermove',e=>{
+  if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pinch&&ptr.size>=2){const p=[...ptr.values()],d=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]),r=deck.getBoundingClientRect();
+    zoomAt(pinch.z*d/pinch.d,(p[0][0]+p[1][0])/2-r.left,(p[0][1]+p[1][1])/2-r.top);moved=true;return}
+  if(drag&&Z>1){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4){moved=true;deck.classList.add('drag')}zset(Z,drag.tx+dx,drag.ty+dy)}
+  else if(drag&&(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>8))moved=true;
+});
+function pend(e){
+  if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);deck.classList.remove('drag');
+  if(pinch){if(ptr.size<2)pinch=null;if(ptr.size===0)drag=null;return}
+  if(swipe&&e.type==='pointerup'){const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){step(dx<0?1:-1);swipe=null;drag=null;return}}
+  const tap=!moved&&e.type==='pointerup'&&!(e.target.closest&&e.target.closest('a,button,video'));
+  if(tap&&e.pointerType!=='mouse'){const n=Date.now();if(n-lastTap<320&&Math.hypot(e.clientX-lastTapX,e.clientY-lastTapY)<40){const[x,y]=rel(e);Z>1?zset(1,0,0):zoomAt(2.5,x,y);lastTap=0}else{lastTap=n;lastTapX=e.clientX;lastTapY=e.clientY}}
+  drag=null;swipe=null;
+}
+addEventListener('pointerup',pend);addEventListener('pointercancel',pend);
+deck.addEventListener('dblclick',e=>{if(lastPT!=='mouse'||e.target.closest('a,button,video'))return;const[x,y]=rel(e);Z>1?zset(1,0,0):zoomAt(2.5,x,y)});
+deck.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false}},true);
+deck.addEventListener('wheel',e=>{
+  if(e.ctrlKey||e.metaKey){e.preventDefault();const[x,y]=rel(e);zoomAt(Z*Math.exp(-e.deltaY*.01),x,y);return}
+  if(Z>1){e.preventDefault();zset(Z,TX-e.deltaX,TY-e.deltaY);return}
+  if(busy||Math.abs(e.deltaY)<30)return;busy=true;step(e.deltaY>0?1:-1);setTimeout(()=>busy=false,700);
+},{passive:false});
+addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='+'||e.key==='='){zin();e.preventDefault()}
+  else if(e.key==='-'||e.key==='_'){zout();e.preventDefault()}
+  else if(e.key==='0'||(e.key==='Escape'&&Z>1))zset(1,0,0);
+  else if(Z>1&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.stopImmediatePropagation();e.preventDefault();const s=90;zset(Z,TX+(e.key==='ArrowLeft'?s:e.key==='ArrowRight'?-s:0),TY+(e.key==='ArrowUp'?s:e.key==='ArrowDown'?-s:0))}
+},true);
 let t;const ui=()=>{document.body.classList.add('ui');clearTimeout(t);t=setTimeout(()=>document.body.classList.remove('ui'),2500)};
 ['mousemove','touchstart','keydown'].forEach(ev=>addEventListener(ev,ui,{passive:true}));ui();
 addEventListener('hashchange',()=>go((parseInt(location.hash.slice(1))||1)-1));
